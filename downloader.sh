@@ -5,6 +5,7 @@ BUNDLED_PYTHON="$RESOURCES_DIR/python3/bin/python3"
 BUNDLED_YT_DLP="$RESOURCES_DIR/yt-dlp"
 FFMPEG="$RESOURCES_DIR/ffmpeg"
 DENO="$RESOURCES_DIR/deno"
+H264_METADATA_FIXER="$RESOURCES_DIR/fix-h264-metadata.sh"
 
 APP_SUPPORT="$HOME/Library/Application Support/MediaSubscriptions"
 ARCHIVES_DIR="$APP_SUPPORT/archives"
@@ -69,8 +70,8 @@ echo "$URLS" | while IFS= read -r url; do
 		--max-sleep-interval 40 \
 		--no-check-certificates \
 		--ffmpeg-location "$FFMPEG" \
-		--postprocessor-args "Merger+ffmpeg_o1:-bsf:v h264_metadata=level=auto" \
 		--js-runtimes "deno:$DENO" \
+		--exec "after_move:\"$H264_METADATA_FIXER\" %(vcodec)q %(filepath)q" \
 		--replace-in-metadata title \' ’ \
 		--embed-metadata \
 		--embed-thumbnail \
@@ -88,8 +89,13 @@ done
 
 # After all downloads complete, move files to appropriate folders based on type
 if [ -d "$CACHE_DIR" ]; then
-	# Move audio files to Music
-	find "$CACHE_DIR" -type f \( -name "*.mp3" -o -name "*.m4a" -o -name "*.aac" -o -name "*.opus" -o -name "*.ogg" -o -name "*.wav" -o -name "*.flac" \) -exec mv {} "$MUSIC_DIR/" \;
+	# Move completed audio files to Music (excluding merger inputs)
+	find "$CACHE_DIR" -type f \( -name "*.mp3" -o -name "*.m4a" -o -name "*.aac" -o -name "*.opus" -o -name "*.ogg" -o -name "*.wav" -o -name "*.flac" \) \
+		! -name "*.temp.*" \
+		! -name "*.f[0-9]*.*" \
+		! -name "*.part" \
+		! -name "*.ytdl" \
+		-exec mv {} "$MUSIC_DIR/" \;
 	
 	# Move video files to Movies (excluding temporary and fragment files)
 	find "$CACHE_DIR" -type f \( -name "*.mp4" -o -name "*.mkv" -o -name "*.webm" -o -name "*.avi" -o -name "*.mov" \) \

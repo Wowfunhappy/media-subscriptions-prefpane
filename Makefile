@@ -48,6 +48,8 @@ resources:
 	chmod +x $(BUNDLE_RESOURCES)/ffmpeg
 	cp downloader.sh $(BUNDLE_RESOURCES)/
 	chmod +x $(BUNDLE_RESOURCES)/downloader.sh
+	cp fix-h264-metadata.sh $(BUNDLE_RESOURCES)/
+	chmod +x $(BUNDLE_RESOURCES)/fix-h264-metadata.sh
 	cp icon.png $(BUNDLE_RESOURCES)/
 
 install-user: bundle
