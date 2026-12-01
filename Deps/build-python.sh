@@ -62,8 +62,10 @@ rm -rf "$PACKAGE_DIR/include" "$PACKAGE_DIR/share" "$PACKAGE_DIR/lib/pkgconfig" 
 find "$PACKAGE_DIR" -type d -name __pycache__ -prune -exec rm -rf '{}' +
 find "$PACKAGE_DIR" -type f -name '*.pyi' -delete
 find "$PACKAGE_DIR/bin" -type f ! -name python3.14 -delete
-find "$PACKAGE_DIR/bin" -type l ! -name python3 -delete
+find "$PACKAGE_DIR/bin" -type l -delete
 /usr/bin/strip -x "$PACKAGE_DIR/bin/python3.14"
+# Ship a regular executable at the unversioned path used by downloader.sh.
+cp "$PACKAGE_DIR/bin/python3.14" "$PACKAGE_DIR/bin/python3"
 find "$PACKAGE_DIR" -type f -name '*.so' -exec /usr/bin/strip -x '{}' +
 
 cd "$PYTHON_LIB"

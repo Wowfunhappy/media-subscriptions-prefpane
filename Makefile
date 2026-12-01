@@ -41,7 +41,9 @@ $(BUNDLE_CONTENTS)/Info.plist: Info.plist
 
 resources:
 	@mkdir -p $(BUNDLE_RESOURCES)
-	cp -R Deps/python3 $(BUNDLE_RESOURCES)/
+	# Replace the old runtime so existing symlinks cannot survive a rebuild.
+	rm -rf $(BUNDLE_RESOURCES)/python3
+	cp -RL Deps/python3 $(BUNDLE_RESOURCES)/
 	cp Deps/yt-dlp $(BUNDLE_RESOURCES)/
 	cp Deps/ffmpeg $(BUNDLE_RESOURCES)/
 	cp Deps/deno $(BUNDLE_RESOURCES)/
