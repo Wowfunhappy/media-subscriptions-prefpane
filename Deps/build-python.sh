@@ -65,7 +65,7 @@ find "$PACKAGE_DIR/bin" -type f ! -name python3.14 -delete
 find "$PACKAGE_DIR/bin" -type l -delete
 /usr/bin/strip -x "$PACKAGE_DIR/bin/python3.14"
 # Ship a regular executable at the unversioned path used by downloader.sh.
-cp "$PACKAGE_DIR/bin/python3.14" "$PACKAGE_DIR/bin/python3"
+mv "$PACKAGE_DIR/bin/python3.14" "$PACKAGE_DIR/bin/python3"
 find "$PACKAGE_DIR" -type f -name '*.so' -exec /usr/bin/strip -x '{}' +
 
 cd "$PYTHON_LIB"
