@@ -12,6 +12,11 @@ ARCHIVES_DIR="$APP_SUPPORT/archives"
 CACHE_DIR="$HOME/Library/Caches/MediaSubscriptions"
 MOVIES_DIR="$HOME/Movies"
 MUSIC_DIR="$HOME/Music"
+LOGS_DIR="$HOME/Library/Logs/MediaSubscriptions"
+
+# Keep only the current run in the logs
+mkdir -p "$LOGS_DIR"
+exec >"$LOGS_DIR/downloader.log" 2>"$LOGS_DIR/downloader.error.log"
 
 # Ensure Application Support directory exists
 mkdir -p "$APP_SUPPORT"
@@ -55,7 +60,8 @@ echo "$URLS" | while IFS= read -r url; do
 	
 	ARCHIVE_FILE="$ARCHIVES_DIR/$(echo "$url" | sed 's/[^a-zA-Z0-9]/_/g').txt"
 	
-	# Download everything to cache directory first
+	# Download everything to cache directory first. stdin comes from /dev/null
+	# so that nothing yt-dlp runs can consume the remaining URLs.
 	"$BUNDLED_PYTHON" "$YT_DLP" \
 		-f "$VIDEO_FORMAT" \
 		--format-sort "+hdr,res,fps,vcodec:h264,vcodec:vp9.2,vcodec:vp9,vcodec:h265,vcodec:h263,vcodec:vp8,vcodec:theora,vcodec:av1,acodec:aac,acodec:mp4a,acodec:ac3,acodec:opus" \
@@ -84,7 +90,7 @@ echo "$URLS" | while IFS= read -r url; do
 		--compat-options no-live-chat \
 		--paths "$CACHE_DIR" \
 		-o "%(title)s.%(ext)s" \
-		"$url"
+		"$url" < /dev/null
 done
 
 # After all downloads complete, move files to appropriate folders based on type

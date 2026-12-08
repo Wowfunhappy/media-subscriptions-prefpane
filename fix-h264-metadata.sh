@@ -36,7 +36,8 @@ trap 'rm -f "$TEMP_PATH"' 0 1 2 15
 
 # Target only the primary video stream. Embedded cover art is also represented
 # as a video stream, but is usually JPEG or PNG and cannot use this filter.
-if ! "$FFMPEG" -v warning -y \
+# -nostdin stops ffmpeg from reading stdin as keyboard commands.
+if ! "$FFMPEG" -nostdin -v warning -y \
 	-i "$VIDEO_PATH" \
 	-map 0 \
 	-map_metadata 0 \
